@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>Budget Tracker</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            background: #f4f4f9;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .total {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Budget Tracker</h2>
+        <input type="text" id="desc" placeholder="Description (e.g. Coffee)">
+        <input type="number" id="amt" placeholder="Amount ($)">
+        <button onclick="addEntry()">Add Entry</button>
+
+        <ul id="list"></ul>
+        <div class="total">Balance: $<span id="balance">0</span></div>
+    </div>
+
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('serviceworker.js');
+        }
+
+        let items = JSON.parse(localStorage.getItem('budget')) || [];
+
+        function updateUI() {
+            const list = document.getElementById('list');
+            list.innerHTML = items.map((item, i) => `<li>${item.desc} <span>$${item.amt}</span></li>`).join('');
+            const total = items.reduce((sum, item) => sum + parseFloat(item.amt), 0);
+            document.getElementById('balance').innerText = total.toFixed(2);
+            localStorage.setItem('budget', JSON.stringify(items));
+        }
+
+        function addEntry() {
+            const desc = document.getElementById('desc').value;
+            const amt = document.getElementById('amt').value;
+            if (desc && amt) {
+                items.push({
+                    desc,
+                    amt
+                });
+                updateUI();
+                document.getElementById('desc').value = '';
+                document.getElementById('amt').value = '';
+            }
+        }
+
+        updateUI();
+    </script>
+
+</body>
+
+</html>
